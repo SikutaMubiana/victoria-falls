@@ -12,6 +12,8 @@ export type ListingStatus =
   | "rejected"
   | "archived";
 export type PricingUnit = "per_person" | "per_night" | "per_group" | "flat";
+export type RateTier = "international" | "resident";
+export type DisplayCurrency = "USD" | "ZMW" | "ZAR" | "GBP" | "EUR";
 export type BookingStatus =
   | "pending"
   | "confirmed"
@@ -126,6 +128,7 @@ export interface Listing {
   description: string;
   pricing_unit: PricingUnit;
   base_price: number;
+  resident_price?: number | null;
   currency: string;
   min_guests: number;
   max_guests: number;
@@ -167,6 +170,7 @@ export interface Booking {
   quantity: number;
   nights: number;
   unit_price: number;
+  rate_tier?: RateTier;
   discount_amount: number;
   subtotal: number;
   commission_rate: number;

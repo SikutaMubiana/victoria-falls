@@ -3,6 +3,7 @@ import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { CurrencyProvider } from "@/components/providers/CurrencyProvider";
 import { getCurrentUserAndProfile } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
@@ -44,9 +45,11 @@ export default async function RootLayout({
             Connect your Supabase credentials in <code className="bg-amber-900/80 px-1.5 py-0.5 rounded">.env.local</code> to enable live accounts, PostgreSQL bookings, provider uploads, and admin moderation.
           </div>
         )}
-        <Navbar profile={profile} supabaseReady={supabaseReady} />
-        <main className="flex-1">{children}</main>
-        <Footer />
+        <CurrencyProvider>
+          <Navbar profile={profile} supabaseReady={supabaseReady} />
+          <main className="flex-1">{children}</main>
+          <Footer />
+        </CurrencyProvider>
       </body>
     </html>
   );

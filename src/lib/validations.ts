@@ -36,6 +36,7 @@ export const bookingSchema = z.object({
     .optional()
     .or(z.literal("")),
   quantity: z.coerce.number().int().min(1, "Minimum quantity is 1").max(50),
+  rateTier: z.enum(["international", "resident"]).default("international"),
   guestName: z.string().trim().min(2, "Full name is required").max(120),
   guestEmail: z.string().trim().email("Valid email address is required"),
   guestPhone: z
@@ -65,6 +66,9 @@ export const listingSchema = z.object({
   subcategoryId: z.string().uuid().optional().or(z.literal("")),
   pricingUnit: z.enum(["per_person", "per_night", "per_group", "flat"]),
   basePrice: z.coerce.number().min(1, "Base price must be at least $1").max(100000),
+  residentPrice: z
+    .union([z.literal(""), z.coerce.number().min(0).max(100000)])
+    .optional(),
   minGuests: z.coerce.number().int().min(1).max(100).default(1),
   maxGuests: z.coerce.number().int().min(1).max(200).default(10),
   durationLabel: z.string().trim().max(80).optional().or(z.literal("")),

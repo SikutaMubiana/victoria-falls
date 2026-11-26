@@ -2,6 +2,7 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { DEMO_ADMIN_BUSINESSES } from "@/lib/demo-dashboards";
 import { reviewBusinessVerificationAction } from "@/app/actions/admin";
+import { DocumentPreviewList } from "@/components/admin/DocumentPreviewList";
 
 export default async function AdminProvidersPage() {
   const supabaseReady = isSupabaseConfigured();
@@ -57,20 +58,10 @@ export default async function AdminProvidersPage() {
                 </span>
               </div>
 
-              {docs.length > 0 && (
-                <div className="text-xs bg-mist-50 border border-mist-200 p-3 rounded-xl">
-                  <p className="font-semibold text-stone-700 mb-1">
-                    Uploaded Verification Documents ({docs.length}):
-                  </p>
-                  <ul className="list-disc list-inside text-stone-600">
-                    {docs.map((d) => (
-                      <li key={d.id}>
-                        {d.document_type}: {d.file_name}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+              <DocumentPreviewList
+                documents={docs}
+                supabaseReady={supabaseReady}
+              />
 
               <form
                 action={async (fd) => {

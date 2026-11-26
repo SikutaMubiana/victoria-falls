@@ -2,7 +2,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { MapPin, Clock, BadgeCheck, Star, Tag } from "lucide-react";
 import type { Listing } from "@/types/marketplace";
-import { formatCurrency, formatPricingUnit } from "@/lib/pricing";
+import { formatPricingUnit } from "@/lib/pricing";
+import { PriceDisplay } from "@/components/providers/CurrencyProvider";
 
 interface ListingCardProps {
   listing: Listing;
@@ -96,11 +97,16 @@ export function ListingCard({ listing }: ListingCardProps) {
 
           <div className="text-right shrink-0">
             <p className="text-lg font-bold text-zambezi-950 leading-none">
-              {formatCurrency(Number(listing.base_price), listing.currency)}
+              <PriceDisplay amountUsd={Number(listing.base_price)} />
             </p>
             <p className="text-[11px] text-stone-500 mt-0.5">
               {formatPricingUnit(listing.pricing_unit)}
             </p>
+            {typeof listing.resident_price === "number" && (
+              <p className="text-[10px] font-semibold text-zambezi-700 mt-0.5">
+                Resident: <PriceDisplay amountUsd={listing.resident_price} />
+              </p>
+            )}
           </div>
         </div>
       </div>

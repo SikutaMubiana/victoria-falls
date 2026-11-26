@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
   createServerSupabaseClient,
@@ -129,7 +130,7 @@ export default async function ProviderListingsPage() {
             className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm disabled:bg-mist-50"
           />
 
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
             <select
               name="pricingUnit"
               disabled={!supabaseReady}
@@ -147,7 +148,16 @@ export default async function ProviderListingsPage() {
               step="0.01"
               required
               disabled={!supabaseReady}
-              placeholder="Base Price (USD)"
+              placeholder="Int'l Price (USD)"
+              className="px-3 py-2.5 rounded-xl border border-stone-300 text-sm disabled:bg-mist-50"
+            />
+            <input
+              type="number"
+              name="residentPrice"
+              min={0}
+              step="0.01"
+              disabled={!supabaseReady}
+              placeholder="Resident Rate (USD)"
               className="px-3 py-2.5 rounded-xl border border-stone-300 text-sm disabled:bg-mist-50"
             />
             <input
@@ -162,7 +172,7 @@ export default async function ProviderListingsPage() {
             <input
               name="durationLabel"
               disabled={!supabaseReady}
-              placeholder="Duration (e.g. 3 hours)"
+              placeholder="Duration (e.g. 3 hrs)"
               className="px-3 py-2.5 rounded-xl border border-stone-300 text-sm disabled:bg-mist-50"
             />
           </div>
@@ -236,6 +246,12 @@ export default async function ProviderListingsPage() {
                   {formatPricingUnit(item.pricing_unit)}
                 </p>
               </div>
+              <Link
+                href={`/provider/listings/${item.id}/edit`}
+                className="px-4 py-2 rounded-xl bg-zambezi-800 hover:bg-zambezi-700 text-white text-xs font-semibold transition-colors"
+              >
+                Edit &amp; Manage Photos
+              </Link>
             </div>
 
             {/* Seasonal Discount Form */}

@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { QrCode } from "lucide-react";
 import {
   createServerSupabaseClient,
   getCurrentUserAndProfile,
@@ -85,23 +87,31 @@ export default async function TouristBookingsPage() {
                   <p className="text-lg font-bold text-stone-900 mt-1">
                     {formatCurrency(Number(b.total_price), b.currency)}
                   </p>
-                  {["pending", "confirmed"].includes(b.status) && (
-                    <form
-                      action={async () => {
-                        "use server";
-                        await cancelBookingAction(b.id);
-                      }}
-                      className="mt-2"
+                  <div className="mt-2 flex flex-wrap items-center justify-end gap-3">
+                    <Link
+                      href={`/dashboard/bookings/${b.id}/voucher`}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-zambezi-50 text-zambezi-900 border border-zambezi-600/20 text-xs font-semibold hover:bg-zambezi-100"
                     >
-                      <button
-                        type="submit"
-                        disabled={!supabaseReady}
-                        className="text-xs font-semibold text-red-700 hover:underline disabled:opacity-40 disabled:no-underline"
+                      <QrCode className="w-3.5 h-3.5" />
+                      QR Voucher
+                    </Link>
+                    {["pending", "confirmed"].includes(b.status) && (
+                      <form
+                        action={async () => {
+                          "use server";
+                          await cancelBookingAction(b.id);
+                        }}
                       >
-                        {supabaseReady ? "Cancel Booking" : "Connect Supabase to Cancel"}
-                      </button>
-                    </form>
-                  )}
+                        <button
+                          type="submit"
+                          disabled={!supabaseReady}
+                          className="text-xs font-semibold text-red-700 hover:underline disabled:opacity-40 disabled:no-underline"
+                        >
+                          {supabaseReady ? "Cancel Booking" : "Connect Supabase to Cancel"}
+                        </button>
+                      </form>
+                    )}
+                  </div>
                 </div>
               </div>
 

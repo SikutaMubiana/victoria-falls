@@ -116,6 +116,7 @@ export async function createListingAction(
     subcategoryId: formData.get("subcategoryId"),
     pricingUnit: formData.get("pricingUnit"),
     basePrice: formData.get("basePrice"),
+    residentPrice: formData.get("residentPrice") ?? "",
     minGuests: formData.get("minGuests") || 1,
     maxGuests: formData.get("maxGuests") || 10,
     durationLabel: formData.get("durationLabel"),
@@ -161,6 +162,11 @@ export async function createListingAction(
       description: parsed.data.description,
       pricing_unit: parsed.data.pricingUnit,
       base_price: parsed.data.basePrice,
+      resident_price:
+        parsed.data.residentPrice !== "" &&
+        parsed.data.residentPrice !== undefined
+          ? Number(parsed.data.residentPrice)
+          : null,
       min_guests: parsed.data.minGuests,
       max_guests: parsed.data.maxGuests,
       duration_label: parsed.data.durationLabel || null,
@@ -198,6 +204,179 @@ export async function createListingAction(
     ok: true,
     message: "Service listing created and submitted for moderation review.",
   };
+}
+
+export async function updateListingAction(
+  formData: FormData
+): Promise<ActionResult> {
+  if (!isSupabaseConfigured()) {
+    return { ok: false, message: "Supabase not configured." };
+  }
+
+  const listingId = String(formData.get("listingId") || "");
+  if (!listingId) return { ok: false, message: "Missing listing ID." };
+
+  const parsed = listingSchema.safeParse({
+    title: formData.get("title"),
+    summary: formData.get("summary"),
+    description: formData.get("description"),
+    categoryId: formData.get("categoryId"),
+    subcategoryId: formData.get("subcategoryId"),
+    pricingUnit: formData.get("pricingUnit"),
+    basePrice: formData.get("basePrice"),
+    residentPrice: formData.get("residentPrice") ?? "",
+    minGuests: formData.get("minGuests") || 1,
+    maxGuests: formData.get("maxGuests") || 10,
+    durationLabel: formData.get("durationLabel"),
+    locationArea: formData.get("locationArea"),
+    meetingPoint: formData.get("meetingPoint"),
+    highlights: formData.get("highlights"),
+    inclusions: formData.get("inclusions"),
+    exclusions: formData.get("exclusions"),
+    cancellationPolicy:
+      formData.get("cancellationPolicy") ||
+      "Free cancellation up to 48 hours before scheduled date.",
+  });
+
+  if (!parsed.success) {
+    return {
+      ok: false,
+      message: parsed.error.errors[0]?.message || "Check listing fields.",
+    };
+  }
+
+  const { supabase, user, business } = await getProviderContext();
+  if (!user || !business) {
+    return { ok: false, message: "Business profile required." };
+  }
+
+  const splitLines = (raw?: string) =>
+    (raw || "")
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+  const requestedStatus = String(formData.get("status") || "");
+  const allowedStatus = ["draft", "pending_review", "archived"].includes(
+    requestedStatus
+  )
+    ? requestedStatus
+    : undefined;
+
+  const updatePayload: Record<string, unknown> = {
+    category_id: parsed.data.categoryId,
+    subcategory_id: parsed.data.subcategoryId || null,
+    title: parsed.data.title,
+    summary: parsed.data.summary,
+    description: parsed.data.description,
+    pricing_unit: parsed.data.pricingUnit,
+    base_price: parsed.data.basePrice,
+    resident_price:
+      parsed.data.residentPrice !== "" &&
+      parsed.data.residentPrice !== undefined
+        ? Number(parsed.data.residentPrice)
+        : null,
+    min_guests: parsed.data.minGuests,
+    max_guests: parsed.data.maxGuests,
+    duration_label: parsed.data.durationLabel || null,
+    location_area: parsed.data.locationArea,
+    meeting_point: parsed.data.meetingPoint || null,
+    highlights: splitLines(parsed.data.highlights),
+    inclusions: splitLines(parsed.data.inclusions),
+    exclusions: splitLines(parsed.data.exclusions),
+    cancellation_policy: parsed.data.cancellationPolicy,
+  };
+
+  if (allowedStatus) {
+    updatePayload.status = allowedStatus;
+  }
+
+  const { error } = await supabase
+    .from("listings")
+    .update(updatePayload)
+    .eq("id", listingId)
+    .eq("business_id", business.id);
+
+  if (error) return { ok: false, message: error.message };
+
+  revalidatePath("/provider/listings");
+  revalidatePath(`/provider/listings/${listingId}/edit`);
+  revalidatePath("/explore");
+  return { ok: true, message: "Listing updated successfully." };
+}
+
+export async function setListingCoverPhotoAction(
+  listingId: string,
+  mediaId: string
+): Promise<ActionResult> {
+  if (!isSupabaseConfigured()) return { ok: false, message: "Supabase not configured." };
+  const { supabase, business } = await getProviderContext();
+  if (!business) return { ok: false, message: "Unauthorized." };
+
+  const { data: owned } = await supabase
+    .from("listings")
+    .select("id")
+    .eq("id", listingId)
+    .eq("business_id", business.id)
+    .single();
+  if (!owned) return { ok: false, message: "Listing not found." };
+
+  await supabase
+    .from("listing_media")
+    .update({ is_cover: false })
+    .eq("listing_id", listingId);
+
+  const { error } = await supabase
+    .from("listing_media")
+    .update({ is_cover: true })
+    .eq("id", mediaId)
+    .eq("listing_id", listingId);
+
+  if (error) return { ok: false, message: error.message };
+
+  revalidatePath(`/provider/listings/${listingId}/edit`);
+  revalidatePath("/explore");
+  return { ok: true, message: "Cover photo updated." };
+}
+
+export async function deleteListingPhotoAction(
+  listingId: string,
+  mediaId: string
+): Promise<ActionResult> {
+  if (!isSupabaseConfigured()) return { ok: false, message: "Supabase not configured." };
+  const { supabase, business } = await getProviderContext();
+  if (!business) return { ok: false, message: "Unauthorized." };
+
+  const { data: owned } = await supabase
+    .from("listings")
+    .select("id")
+    .eq("id", listingId)
+    .eq("business_id", business.id)
+    .single();
+  if (!owned) return { ok: false, message: "Listing not found." };
+
+  const { data: mediaRow } = await supabase
+    .from("listing_media")
+    .select("storage_path")
+    .eq("id", mediaId)
+    .eq("listing_id", listingId)
+    .single();
+
+  if (mediaRow?.storage_path) {
+    await supabase.storage.from("listing-media").remove([mediaRow.storage_path]);
+  }
+
+  const { error } = await supabase
+    .from("listing_media")
+    .delete()
+    .eq("id", mediaId)
+    .eq("listing_id", listingId);
+
+  if (error) return { ok: false, message: error.message };
+
+  revalidatePath(`/provider/listings/${listingId}/edit`);
+  revalidatePath("/explore");
+  return { ok: true, message: "Photo deleted." };
 }
 
 export async function addSeasonalPriceAction(

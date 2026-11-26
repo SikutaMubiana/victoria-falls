@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import type { Profile } from "@/types/marketplace";
 import { createClient } from "@/lib/supabase/client";
+import { CurrencySwitcher } from "@/components/providers/CurrencyProvider";
 
 interface NavbarProps {
   profile: Profile | null;
@@ -136,6 +137,7 @@ export function Navbar({ profile, supabaseReady }: NavbarProps) {
 
           {/* Desktop Auth Controls */}
           <div className="hidden lg:flex items-center gap-2 shrink-0">
+            <CurrencySwitcher />
             {profile ? (
               <>
                 <Link
@@ -201,6 +203,12 @@ export function Navbar({ profile, supabaseReady }: NavbarProps) {
         {/* Mobile Drawer */}
         {mobileOpen && (
           <div className="lg:hidden bg-white border-t border-mist-200 px-4 py-4 space-y-2 shadow-lg">
+            <div className="pb-2 mb-2 border-b border-mist-200 flex items-center justify-between">
+              <span className="text-xs font-semibold text-stone-500">
+                Display Currency
+              </span>
+              <CurrencySwitcher compact />
+            </div>
             <Link
               href="/explore"
               onClick={() => setMobileOpen(false)}

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft,
@@ -16,6 +15,7 @@ import { getListingBySlug } from "@/lib/data";
 import { getCurrentUserAndProfile } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { BookingWidget } from "@/components/marketplace/BookingWidget";
+import { ListingGallery } from "@/components/marketplace/ListingGallery";
 
 interface ListingDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -35,10 +35,6 @@ export default async function ListingDetailPage({
   }
 
   const supabaseReady = isSupabaseConfigured();
-  const coverImage =
-    listing.media?.find((m) => m.is_cover)?.url ||
-    listing.media?.[0]?.url ||
-    "/images/hero-victoria-falls.jpg";
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
@@ -113,15 +109,7 @@ export default async function ListingDetailPage({
             </div>
           </div>
 
-          <div className="relative aspect-[16/9] w-full rounded-3xl overflow-hidden border border-mist-200 bg-mist-100 shadow-xs">
-            <Image
-              src={coverImage}
-              alt={listing.title}
-              fill
-              priority
-              className="object-cover"
-            />
-          </div>
+          <ListingGallery title={listing.title} media={listing.media ?? []} />
 
           {/* Overview */}
           <section className="bg-white rounded-3xl border border-mist-200 p-6 sm:p-8 space-y-5">

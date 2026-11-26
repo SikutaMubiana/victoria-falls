@@ -932,7 +932,7 @@ create policy "Owners and admins delete verification docs"
 -- Migration 0004: Explicit Schema & Role Grants (enforced alongside RLS)
 -- ==============================================================================
 
-grant usage on schema public to anon, authenticated;
+grant usage on schema public to anon, authenticated, service_role;
 
 -- Public read-only table privileges for anon (strictly filtered by RLS policies)
 grant select on
@@ -948,11 +948,26 @@ grant select on
 to anon;
 
 -- Authenticated user privileges (strictly filtered by RLS policies per role/owner)
-grant select, insert, update, delete on all tables in schema public to authenticated;
-grant usage, select on all sequences in schema public to authenticated;
-grant execute on all functions in schema public to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated, service_role;
+grant usage, select on all sequences in schema public to authenticated, service_role;
+grant execute on all functions in schema public to anon, authenticated, service_role;
 
 -- Ensure PostgREST reloads schema cache immediately
+notify pgrst, 'reload schema';
+
+
+-- ==============================================================================
+-- Migration 0005: Zambian Resident / SADC Pricing Tiers
+-- ==============================================================================
+
+alter table public.listings
+  add column if not exists resident_price numeric(10, 2)
+  check (resident_price is null or resident_price >= 0);
+
+alter table public.bookings
+  add column if not exists rate_tier text not null default 'international'
+  check (rate_tier in ('international', 'resident'));
+
 notify pgrst, 'reload schema';
 
 

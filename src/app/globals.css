@@ -42,3 +42,15 @@
     letter-spacing: -0.015em;
   }
 }
+
+@media print {
+  header,
+  footer,
+  aside {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+  }
+}

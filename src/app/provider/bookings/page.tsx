@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import { QrCode } from "lucide-react";
 import {
   createServerSupabaseClient,
   getCurrentUserAndProfile,
@@ -94,6 +96,13 @@ export default async function ProviderBookingsPage() {
                   <p className="text-xs text-zambezi-700 font-medium">
                     Your Payout: {formatCurrency(Number(b.provider_payout), b.currency)}
                   </p>
+                  <Link
+                    href={`/dashboard/bookings/${b.id}/voucher`}
+                    className="mt-2 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zambezi-50 text-zambezi-900 border border-zambezi-600/20 text-xs font-semibold hover:bg-zambezi-100"
+                  >
+                    <QrCode className="w-3.5 h-3.5" />
+                    View QR Pass
+                  </Link>
                 </div>
               </div>
 

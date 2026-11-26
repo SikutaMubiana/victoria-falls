@@ -16,6 +16,7 @@ import type { PricingUnit, SeasonalPrice } from "@/types/marketplace";
 export interface ActionResult {
   ok: boolean;
   message: string;
+  bookingId?: string;
   bookingReference?: string;
 }
 
@@ -24,6 +25,7 @@ export async function createBookingAction(input: {
   startDate: string;
   endDate?: string;
   quantity: number;
+  rateTier?: "international" | "resident";
   guestName: string;
   guestEmail: string;
   guestPhone: string;
@@ -63,7 +65,7 @@ export async function createBookingAction(input: {
   const { data: listing, error: listingErr } = await supabase
     .from("listings")
     .select(
-      "id, business_id, title, pricing_unit, base_price, currency, min_guests, max_guests, status, seasonal_prices:listing_seasonal_prices(*)"
+      "id, business_id, title, pricing_unit, base_price, resident_price, currency, min_guests, max_guests, status, seasonal_prices:listing_seasonal_prices(*)"
     )
     .eq("id", parsed.data.listingId)
     .eq("status", "published")
@@ -118,14 +120,24 @@ export async function createBookingAction(input: {
 
   const commissionRate = Number(commissionSetting?.value ?? 10);
 
+  const useResident =
+    parsed.data.rateTier === "resident" &&
+    listing.resident_price !== null &&
+    listing.resident_price !== undefined;
+
+  const effectiveBasePrice = useResident
+    ? Number(listing.resident_price)
+    : Number(listing.base_price);
+
   const breakdown = calculateBookingPrice({
-    basePrice: Number(listing.base_price),
+    basePrice: effectiveBasePrice,
     pricingUnit: listing.pricing_unit as PricingUnit,
     startDate: parsed.data.startDate,
     endDate: parsed.data.endDate || null,
     quantity: parsed.data.quantity,
     seasonalPrices: (listing.seasonal_prices ?? []) as SeasonalPrice[],
-    customDatePrice: slot?.custom_price ? Number(slot.custom_price) : null,
+    customDatePrice:
+      !useResident && slot?.custom_price ? Number(slot.custom_price) : null,
     commissionRate,
   });
 
@@ -141,6 +153,7 @@ export async function createBookingAction(input: {
       quantity: parsed.data.quantity,
       nights: breakdown.nights,
       unit_price: breakdown.effectiveUnitPrice,
+      rate_tier: useResident ? "resident" : "international",
       discount_amount: breakdown.discountAmount,
       subtotal: breakdown.subtotal,
       commission_rate: breakdown.commissionRate,
@@ -155,7 +168,7 @@ export async function createBookingAction(input: {
       guest_phone: parsed.data.guestPhone,
       special_requests: parsed.data.specialRequests || null,
     })
-    .select("booking_reference")
+    .select("id, booking_reference")
     .single();
 
   if (insertError || !created) {
@@ -170,8 +183,9 @@ export async function createBookingAction(input: {
 
   return {
     ok: true,
+    bookingId: created.id,
     bookingReference: created.booking_reference,
-    message: `Booking request ${created.booking_reference} submitted! The provider will review and confirm availability.`,
+    message: `Booking request ${created.booking_reference} submitted! Your digital QR pass is ready.`,
   };
 }
 
