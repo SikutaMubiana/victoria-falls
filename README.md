@@ -45,8 +45,8 @@ This project is pre-configured for **Cloudflare Workers** using **OpenNext** ([o
 1. Push your latest code to GitHub (`main` branch).
 2. In the **Cloudflare Dashboard**, go to **Workers & Pages → Create → Import a repository** and select `SikutaMubiana/victoria-falls`.
 3. Configure build settings:
-   - **Build command:** `npm run cf:build`
-   - **Deploy command:** `npx wrangler deploy`
+   - **Build command:** `npm run build` (runs `opennextjs-cloudflare build`; `npx opennextjs-cloudflare build` or `npm run cf:build` are equivalent)
+   - **Deploy command:** `npx opennextjs-cloudflare deploy` (or `npx wrangler deploy`, which automatically delegates to `opennextjs-cloudflare deploy`)
 4. Add your **Build & Runtime Environment Variables** in Cloudflare:
    - `NEXT_PUBLIC_SUPABASE_URL` (Plain text)
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY` (Plain text)
