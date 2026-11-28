@@ -5,12 +5,15 @@ A full-stack, multi-vendor tourism marketplace connecting international travelle
 ## Tech Stack
 
 - **Framework:** Next.js 15 (App Router, TypeScript, Server Actions, SSR Middleware)
+- **Cloudflare Runtime:** Cloudflare Workers via `@opennextjs/cloudflare` (OpenNext) + Wrangler
 - **Styling:** Tailwind CSS v4 with custom Victoria Falls & Livingstone design tokens
 - **Database & Auth:** Supabase PostgreSQL, Supabase Auth (`@supabase/ssr`), Row Level Security (RLS)
 - **File Storage:** Supabase Storage (`listing-media` public bucket, `verification-docs` private bucket)
-- **Validation:** Zod (shared client + server-side validation)
+- **Validation & Vouchers:** Zod (server + client validation), offline-scannable SVG QR booking passes
 
-## Quick Start
+---
+
+## Local Development
 
 1. **Install dependencies:**
    ```bash
@@ -18,32 +21,61 @@ A full-stack, multi-vendor tourism marketplace connecting international travelle
    ```
 
 2. **Configure environment variables:**
-   Copy `.env.example` to `.env.local` and add your Supabase project URL and anon key:
+   Copy `.env.example` to `.env.local` and fill in your Supabase credentials:
    ```bash
    cp .env.example .env.local
    ```
 
 3. **Apply PostgreSQL migrations & seed data:**
-   Run the SQL files in order inside the Supabase SQL Editor (or via `supabase db push`):
-   1. `supabase/migrations/0001_core_schema.sql`
-   2. `supabase/migrations/0002_rls_policies.sql`
-   3. `supabase/migrations/0003_storage_buckets.sql`
-   4. `supabase/seed.sql`
+   Run `supabase/full_setup.sql` (or `supabase/migrations/0001` → `0005` + `supabase/seed.sql`) in your Supabase SQL Editor.
 
-4. **Promote your first administrator (in Supabase SQL Editor):**
-   ```sql
-   update public.profiles
-   set role = 'admin'
-   where email = 'your-admin-email@example.com';
-   ```
-
-5. **Run the development server:**
+4. **Run locally:**
    ```bash
    npm run dev
    ```
    Open [http://localhost:3000](http://localhost:3000).
 
-> **Demo Preview Mode:** If `.env.local` is not configured yet, public discovery pages (`/`, `/explore`, `/categories/[slug]`, `/listings/[slug]`) render clearly labelled **Demonstration Listings** while account, booking, provider, and admin screens prompt you to connect Supabase. No browser `localStorage` is ever used as a database.
+---
+
+## Deploying to Cloudflare Workers
+
+This project is pre-configured for **Cloudflare Workers** using **OpenNext** ([open-next.config.ts](open-next.config.ts) and [wrangler.jsonc](wrangler.jsonc)).
+
+### Option A — Deploy via GitHub (Cloudflare Dashboard, Recommended)
+1. Push your latest code to GitHub (`main` branch).
+2. In the **Cloudflare Dashboard**, go to **Workers & Pages → Create → Import a repository** and select `SikutaMubiana/victoria-falls`.
+3. Configure build settings:
+   - **Build command:** `npm run cf:build`
+   - **Deploy command:** `npx wrangler deploy`
+4. Add your **Build & Runtime Environment Variables** in Cloudflare:
+   - `NEXT_PUBLIC_SUPABASE_URL` (Plain text)
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` (Plain text)
+   - `NEXT_PUBLIC_SITE_URL` (Your live Cloudflare URL, e.g. `https://victoria-falls.<subdomain>.workers.dev` or custom domain)
+   - `SUPABASE_SERVICE_ROLE_KEY` (**Secret** — encrypted, server-only)
+5. Update **Supabase Dashboard → Authentication → URL Configuration**:
+   - Set **Site URL** to your live Cloudflare URL.
+   - Add `https://<your-cloudflare-domain>/auth/callback` under **Redirect URLs**.
+
+### Option B — Deploy via CLI (`wrangler`)
+1. Authenticate Wrangler once:
+   ```bash
+   npx wrangler login
+   ```
+2. Set your production secrets on Cloudflare Workers:
+   ```bash
+   npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+   ```
+   *(And configure `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `NEXT_PUBLIC_SITE_URL` in Cloudflare Worker Settings → Variables and Secrets or `.env.production` before building.)*
+3. Build and deploy:
+   ```bash
+   npm run cf:deploy
+   ```
+4. Preview the Cloudflare Worker locally before deploying:
+   ```bash
+   npm run cf:preview
+   ```
+
+---
 
 ## Preserved Legacy Reference
 

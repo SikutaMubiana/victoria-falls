@@ -2,7 +2,10 @@
 
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import {
+  isServiceRoleConfigured,
+  isSupabaseConfigured,
+} from "@/lib/supabase/config";
 import { signUpSchema } from "@/lib/validations";
 
 export interface RegisterResult {
@@ -40,7 +43,7 @@ export async function registerUserAction(input: {
   const targetPath =
     safeRole === "provider" ? "/provider/onboarding" : "/dashboard";
 
-  if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (isServiceRoleConfigured()) {
     try {
       const adminClient = createAdminSupabaseClient();
       const { error: createError } = await adminClient.auth.admin.createUser({

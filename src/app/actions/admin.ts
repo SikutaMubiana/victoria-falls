@@ -209,22 +209,24 @@ export async function reviewCategoryRequestAction(
   if (decision === "approved") {
     const newSlug = slugify(reqRow.proposed_name);
     if (reqRow.parent_category_id) {
-      await supabase.from("subcategories").insert({
+      const { error: subErr } = await supabase.from("subcategories").insert({
         category_id: reqRow.parent_category_id,
         name: reqRow.proposed_name,
         slug: newSlug,
       });
+      if (subErr) return { ok: false, message: subErr.message };
     } else {
-      await supabase.from("categories").insert({
+      const { error: catErr } = await supabase.from("categories").insert({
         name: reqRow.proposed_name,
         slug: newSlug,
         description: reqRow.justification,
         image_url: "/images/hero-victoria-falls.jpg",
       });
+      if (catErr) return { ok: false, message: catErr.message };
     }
   }
 
-  await supabase
+  const { error: updateErr } = await supabase
     .from("category_requests")
     .update({
       status: decision,
@@ -234,7 +236,10 @@ export async function reviewCategoryRequestAction(
     })
     .eq("id", requestId);
 
+  if (updateErr) return { ok: false, message: updateErr.message };
+
   revalidatePath("/admin/categories");
+  revalidatePath("/");
   return { ok: true, message: `Category proposal ${decision}.` };
 }
 
@@ -247,6 +252,10 @@ export async function moderateReviewAction(
 
   const reviewId = String(formData.get("reviewId") || "");
   const moderationStatus = String(formData.get("moderationStatus") || "");
+
+  if (!reviewId || !["published", "flagged", "hidden"].includes(moderationStatus)) {
+    return { ok: false, message: "Invalid review moderation status." };
+  }
 
   const { error } = await supabase
     .from("reviews")
@@ -269,6 +278,13 @@ export async function resolveComplaintAction(
   const status = String(formData.get("status") || "");
   const resolutionNotes = String(formData.get("resolutionNotes") || "").trim();
 
+  if (
+    !complaintId ||
+    !["open", "investigating", "resolved", "dismissed"].includes(status)
+  ) {
+    return { ok: false, message: "Invalid complaint status." };
+  }
+
   const { error } = await supabase
     .from("complaints")
     .update({
@@ -290,15 +306,15 @@ export async function updatePlatformSettingAction(
   const { supabase, adminId } = await requireAdmin();
   if (!adminId) return { ok: false, message: "Administrator privileges required." };
 
-  const commissionRate = Number(formData.get("commissionRate") || 10);
+  const commissionRate = Number(formData.get("commissionRate") ?? 10);
   const supportEmail = String(formData.get("supportEmail") || "support@victoriafalls.com").trim();
   const supportPhone = String(formData.get("supportPhone") || "+260 97 123 4567").trim();
 
-  if (commissionRate < 0 || commissionRate > 40) {
+  if (!Number.isFinite(commissionRate) || commissionRate < 0 || commissionRate > 40) {
     return { ok: false, message: "Commission rate must be between 0% and 40%." };
   }
 
-  await supabase.from("platform_settings").upsert([
+  const { error: upsertErr } = await supabase.from("platform_settings").upsert([
     {
       key: "commission_rate",
       value: commissionRate,
@@ -318,6 +334,8 @@ export async function updatePlatformSettingAction(
       updated_by: adminId,
     },
   ]);
+
+  if (upsertErr) return { ok: false, message: upsertErr.message };
 
   await supabase.from("audit_logs").insert({
     actor_id: adminId,

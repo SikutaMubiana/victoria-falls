@@ -95,6 +95,7 @@ export default async function EditListingPage({ params }: EditListingPageProps) 
           className="space-y-4"
         >
           <input type="hidden" name="listingId" value={listing.id} />
+          <input type="hidden" name="minGuests" value={listing.min_guests} />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>

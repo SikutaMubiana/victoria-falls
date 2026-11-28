@@ -19,6 +19,9 @@ export default async function DashboardLayout({
     if (!user) {
       redirect("/login?next=/dashboard");
     }
+    if (profile && !profile.is_active) {
+      redirect("/");
+    }
     activeName = profile?.full_name || user.email || "Traveller";
     activeEmail = user.email || "";
   }

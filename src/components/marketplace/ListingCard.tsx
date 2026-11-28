@@ -102,11 +102,14 @@ export function ListingCard({ listing }: ListingCardProps) {
             <p className="text-[11px] text-stone-500 mt-0.5">
               {formatPricingUnit(listing.pricing_unit)}
             </p>
-            {typeof listing.resident_price === "number" && (
-              <p className="text-[10px] font-semibold text-zambezi-700 mt-0.5">
-                Resident: <PriceDisplay amountUsd={listing.resident_price} />
-              </p>
-            )}
+            {listing.resident_price !== null &&
+              listing.resident_price !== undefined &&
+              Number.isFinite(Number(listing.resident_price)) && (
+                <p className="text-[10px] font-semibold text-zambezi-700 mt-0.5">
+                  Resident:{" "}
+                  <PriceDisplay amountUsd={Number(listing.resident_price)} />
+                </p>
+              )}
           </div>
         </div>
       </div>

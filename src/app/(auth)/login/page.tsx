@@ -68,7 +68,11 @@ function LoginFormContent() {
       }
 
       const target =
-        explicitNext && explicitNext.startsWith("/") ? explicitNext : roleHome;
+        explicitNext &&
+        explicitNext.startsWith("/") &&
+        !explicitNext.startsWith("//")
+          ? explicitNext
+          : roleHome;
       router.push(target);
       router.refresh();
     } catch {

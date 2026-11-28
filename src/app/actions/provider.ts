@@ -164,7 +164,7 @@ export async function createListingAction(
       base_price: parsed.data.basePrice,
       resident_price:
         parsed.data.residentPrice !== "" &&
-        parsed.data.residentPrice !== undefined
+          parsed.data.residentPrice !== undefined
           ? Number(parsed.data.residentPrice)
           : null,
       min_guests: parsed.data.minGuests,
@@ -273,7 +273,7 @@ export async function updateListingAction(
     base_price: parsed.data.basePrice,
     resident_price:
       parsed.data.residentPrice !== "" &&
-      parsed.data.residentPrice !== undefined
+        parsed.data.residentPrice !== undefined
         ? Number(parsed.data.residentPrice)
         : null,
     min_guests: parsed.data.minGuests,
@@ -392,11 +392,34 @@ export async function addSeasonalPriceAction(
     ? Number(formData.get("discountPercent"))
     : null;
 
-  if (!listingId || !label || !startDate || !endDate || discountPercent === null) {
+  if (
+    !listingId ||
+    !label ||
+    !startDate ||
+    !endDate ||
+    discountPercent === null ||
+    !Number.isFinite(discountPercent)
+  ) {
     return { ok: false, message: "Complete all seasonal discount fields." };
   }
+  if (endDate < startDate) {
+    return { ok: false, message: "End date must be on or after start date." };
+  }
+  if (discountPercent < 1 || discountPercent > 90) {
+    return { ok: false, message: "Discount must be between 1% and 90%." };
+  }
 
-  const supabase = await createServerSupabaseClient();
+  const { supabase, business } = await getProviderContext();
+  if (!business) return { ok: false, message: "Business profile required." };
+
+  const { data: owned } = await supabase
+    .from("listings")
+    .select("id")
+    .eq("id", listingId)
+    .eq("business_id", business.id)
+    .single();
+  if (!owned) return { ok: false, message: "Listing not found." };
+
   const { error } = await supabase.from("listing_seasonal_prices").insert({
     listing_id: listingId,
     label,
@@ -418,14 +441,27 @@ export async function upsertAvailabilitySlotAction(
 
   const listingId = String(formData.get("listingId") || "");
   const availableDate = String(formData.get("availableDate") || "");
-  const totalSlots = Math.max(0, Number(formData.get("totalSlots") || 10));
+  const rawSlots = Number(formData.get("totalSlots") ?? 10);
+  const totalSlots = Number.isFinite(rawSlots)
+    ? Math.max(0, Math.floor(rawSlots))
+    : 10;
   const isBlocked = formData.get("isBlocked") === "on";
 
   if (!listingId || !availableDate) {
     return { ok: false, message: "Select a listing and date." };
   }
 
-  const supabase = await createServerSupabaseClient();
+  const { supabase, business } = await getProviderContext();
+  if (!business) return { ok: false, message: "Business profile required." };
+
+  const { data: owned } = await supabase
+    .from("listings")
+    .select("id")
+    .eq("id", listingId)
+    .eq("business_id", business.id)
+    .single();
+  if (!owned) return { ok: false, message: "Listing not found." };
+
   const { error } = await supabase.from("listing_availability").upsert(
     {
       listing_id: listingId,

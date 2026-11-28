@@ -151,7 +151,8 @@ export default async function BookingVoucherPage({ params }: VoucherPageProps) {
     status: booking.status,
   });
 
-  const qrDataUrl = await QRCode.toDataURL(qrPayload, {
+  const qrSvg = await QRCode.toString(qrPayload, {
+    type: "svg",
     width: 220,
     margin: 2,
     color: {
@@ -159,6 +160,7 @@ export default async function BookingVoucherPage({ params }: VoucherPageProps) {
       light: "#ffffff",
     },
   });
+  const qrDataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(qrSvg)}`;
 
   return (
     <div className="space-y-6">

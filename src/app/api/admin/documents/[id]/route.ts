@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import {
+  isServiceRoleConfigured,
+  isSupabaseConfigured,
+} from "@/lib/supabase/config";
 
 export async function GET(
   _request: Request,
@@ -47,7 +50,7 @@ export async function GET(
     return NextResponse.json({ error: "Document not found" }, { status: 404 });
   }
 
-  const storageClient = process.env.SUPABASE_SERVICE_ROLE_KEY
+  const storageClient = isServiceRoleConfigured()
     ? createAdminSupabaseClient()
     : supabase;
 

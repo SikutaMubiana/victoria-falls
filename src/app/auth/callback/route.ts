@@ -15,7 +15,8 @@ export async function GET(request: Request) {
     const supabase = await createServerSupabaseClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
-      const safeNext = next.startsWith("/") ? next : "/dashboard";
+      const safeNext =
+        next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
       return NextResponse.redirect(`${origin}${safeNext}`);
     }
   }

@@ -33,7 +33,10 @@ export function BookingWidget({
   const tomorrow = new Date(Date.now() + 86400000).toISOString().split("T")[0];
 
   const hasResidentTier =
-    typeof listing.resident_price === "number" && listing.resident_price >= 0;
+    listing.resident_price !== null &&
+    listing.resident_price !== undefined &&
+    Number.isFinite(Number(listing.resident_price)) &&
+    Number(listing.resident_price) >= 0;
 
   const [rateTier, setRateTier] = useState<RateTier>("international");
   const [startDate, setStartDate] = useState(today);

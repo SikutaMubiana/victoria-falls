@@ -51,6 +51,12 @@ export async function createBookingAction(input: {
   if (parsed.data.startDate < today) {
     return { ok: false, message: "Visit date cannot be in the past." };
   }
+  if (parsed.data.endDate && parsed.data.endDate < parsed.data.startDate) {
+    return {
+      ok: false,
+      message: "Check-out date cannot be before check-in date.",
+    };
+  }
 
   const supabase = await createServerSupabaseClient();
   const {
@@ -284,7 +290,8 @@ export async function addItineraryItemAction(formData: FormData): Promise<Action
 
   const itineraryId = String(formData.get("itineraryId") || "");
   const customTitle = String(formData.get("customTitle") || "").trim();
-  const dayNumber = Math.max(1, Number(formData.get("dayNumber") || 1));
+  const rawDay = Number(formData.get("dayNumber") || 1);
+  const dayNumber = Number.isFinite(rawDay) ? Math.max(1, Math.floor(rawDay)) : 1;
   const scheduledTime = String(formData.get("scheduledTime") || "").trim();
   const notes = String(formData.get("notes") || "").trim();
 
@@ -293,6 +300,11 @@ export async function addItineraryItemAction(formData: FormData): Promise<Action
   }
 
   const supabase = await createServerSupabaseClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, message: "Unauthorized." };
+
   const { error } = await supabase.from("itinerary_items").insert({
     itinerary_id: itineraryId,
     day_number: dayNumber,

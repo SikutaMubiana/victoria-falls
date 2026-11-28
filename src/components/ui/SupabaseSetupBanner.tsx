@@ -26,7 +26,7 @@ export function SupabaseSetupBanner({ featureName }: SupabaseSetupBannerProps) {
             </li>
             <li>
               Run the SQL files in{" "}
-              <code className="bg-mist-100 px-1.5 py-0.5 rounded">supabase/migrations/</code> (0001 → 0003) and{" "}
+              <code className="bg-mist-100 px-1.5 py-0.5 rounded">supabase/migrations/</code> (0001 → 0005) and{" "}
               <code className="bg-mist-100 px-1.5 py-0.5 rounded">supabase/seed.sql</code> in the Supabase SQL Editor.
             </li>
             <li>Restart the Next.js server (<code className="bg-mist-100 px-1.5 py-0.5 rounded">npm run dev</code>).</li>

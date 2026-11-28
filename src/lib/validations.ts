@@ -58,27 +58,32 @@ export const businessProfileSchema = z.object({
   address: z.string().trim().min(3, "Address in Livingstone / Victoria Falls required").max(200),
 });
 
-export const listingSchema = z.object({
-  title: z.string().trim().min(5, "Title must be at least 5 characters").max(140),
-  summary: z.string().trim().min(15, "Summary must be at least 15 characters").max(280),
-  description: z.string().trim().min(30, "Description must be at least 30 characters").max(5000),
-  categoryId: z.string().uuid("Select a service category"),
-  subcategoryId: z.string().uuid().optional().or(z.literal("")),
-  pricingUnit: z.enum(["per_person", "per_night", "per_group", "flat"]),
-  basePrice: z.coerce.number().min(1, "Base price must be at least $1").max(100000),
-  residentPrice: z
-    .union([z.literal(""), z.coerce.number().min(0).max(100000)])
-    .optional(),
-  minGuests: z.coerce.number().int().min(1).max(100).default(1),
-  maxGuests: z.coerce.number().int().min(1).max(200).default(10),
-  durationLabel: z.string().trim().max(80).optional().or(z.literal("")),
-  locationArea: z.string().trim().min(2, "Location area is required").max(140),
-  meetingPoint: z.string().trim().max(200).optional().or(z.literal("")),
-  highlights: z.string().optional().or(z.literal("")),
-  inclusions: z.string().optional().or(z.literal("")),
-  exclusions: z.string().optional().or(z.literal("")),
-  cancellationPolicy: z.string().trim().min(5).max(500),
-});
+export const listingSchema = z
+  .object({
+    title: z.string().trim().min(5, "Title must be at least 5 characters").max(140),
+    summary: z.string().trim().min(15, "Summary must be at least 15 characters").max(280),
+    description: z.string().trim().min(30, "Description must be at least 30 characters").max(5000),
+    categoryId: z.string().uuid("Select a service category"),
+    subcategoryId: z.string().uuid().optional().or(z.literal("")),
+    pricingUnit: z.enum(["per_person", "per_night", "per_group", "flat"]),
+    basePrice: z.coerce.number().min(1, "Base price must be at least $1").max(100000),
+    residentPrice: z
+      .union([z.literal(""), z.coerce.number().min(0).max(100000)])
+      .optional(),
+    minGuests: z.coerce.number().int().min(1).max(100).default(1),
+    maxGuests: z.coerce.number().int().min(1).max(200).default(10),
+    durationLabel: z.string().trim().max(80).optional().or(z.literal("")),
+    locationArea: z.string().trim().min(2, "Location area is required").max(140),
+    meetingPoint: z.string().trim().max(200).optional().or(z.literal("")),
+    highlights: z.string().optional().or(z.literal("")),
+    inclusions: z.string().optional().or(z.literal("")),
+    exclusions: z.string().optional().or(z.literal("")),
+    cancellationPolicy: z.string().trim().min(5).max(500),
+  })
+  .refine((data) => data.maxGuests >= data.minGuests, {
+    message: "Maximum guests must be greater than or equal to minimum guests",
+    path: ["maxGuests"],
+  });
 
 export const reviewSchema = z.object({
   bookingId: z.string().uuid("Invalid booking"),
