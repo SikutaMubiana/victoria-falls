@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { DEMO_CATEGORIES, DEMO_LISTINGS } from "@/lib/demo-catalog";
@@ -30,7 +31,8 @@ export async function getCategories(): Promise<Category[]> {
     }
 
     return data as Category[];
-  } catch {
+  } catch (error) {
+    unstable_rethrow(error);
     return DEMO_CATEGORIES;
   }
 }
@@ -154,7 +156,8 @@ export async function getListings(filters: ListingFilters = {}): Promise<{
       listings: applyMemoryFilters(hydrated),
       usingDemoFallback: false,
     };
-  } catch {
+  } catch (error) {
+    unstable_rethrow(error);
     return {
       listings: applyMemoryFilters(DEMO_LISTINGS),
       usingDemoFallback: true,
@@ -225,7 +228,8 @@ export async function getListingBySlug(slug: string): Promise<{
       reviews,
       usingDemoFallback: false,
     };
-  } catch {
+  } catch (error) {
+    unstable_rethrow(error);
     const demo = DEMO_LISTINGS.find((l) => l.slug === slug) ?? null;
     return { listing: demo, reviews: [], usingDemoFallback: true };
   }

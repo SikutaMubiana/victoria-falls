@@ -1,5 +1,6 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { unstable_rethrow } from "next/navigation";
 import { getSupabaseEnv, isSupabaseConfigured } from "./config";
 import type { Profile } from "@/types/marketplace";
 
@@ -61,7 +62,8 @@ export async function getCurrentUserAndProfile(): Promise<{
       user: { id: user.id, email: user.email },
       profile: (profile as Profile | null) ?? null,
     };
-  } catch {
+  } catch (error) {
+    unstable_rethrow(error);
     return { user: null, profile: null };
   }
 }
