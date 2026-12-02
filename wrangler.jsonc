@@ -7,6 +7,13 @@
     "nodejs_compat",
     "global_fetch_strictly_public"
   ],
+  "keep_vars": true,
+  "vars": {
+    "NEXT_PUBLIC_SUPABASE_URL": "https://fggipfqynobjxhhywfvv.supabase.co"
+    // NEXT_PUBLIC_SUPABASE_ANON_KEY is configured in the Cloudflare dashboard
+    // and preserved on deploy via "keep_vars": true. Never add secrets or
+    // SUPABASE_SERVICE_ROLE_KEY to this file.
+  },
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
