@@ -4,8 +4,12 @@ import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { CurrencyProvider } from "@/components/providers/CurrencyProvider";
+import { SupabaseConfigProvider } from "@/components/providers/SupabaseConfigProvider";
 import { getCurrentUserAndProfile } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import {
+  getPublicSupabaseRuntimeEnv,
+  isSupabaseConfigured,
+} from "@/lib/supabase/config";
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -37,6 +41,7 @@ export default async function RootLayout({
 }>) {
   const { profile } = await getCurrentUserAndProfile();
   const supabaseReady = isSupabaseConfigured();
+  const publicSupabaseEnv = getPublicSupabaseRuntimeEnv();
 
   return (
     <html lang="en" className={`${fraunces.variable} ${plusJakarta.variable}`}>
@@ -47,11 +52,16 @@ export default async function RootLayout({
             Connect your Supabase credentials in <code className="bg-amber-900/80 px-1.5 py-0.5 rounded">.env.local</code> to enable live accounts, PostgreSQL bookings, provider uploads, and admin moderation.
           </div>
         )}
-        <CurrencyProvider>
-          <Navbar profile={profile} supabaseReady={supabaseReady} />
-          <main className="flex-1">{children}</main>
-          <Footer />
-        </CurrencyProvider>
+        <SupabaseConfigProvider
+          url={publicSupabaseEnv.url}
+          anonKey={publicSupabaseEnv.anonKey}
+        >
+          <CurrencyProvider>
+            <Navbar profile={profile} supabaseReady={supabaseReady} />
+            <main className="flex-1">{children}</main>
+            <Footer />
+          </CurrencyProvider>
+        </SupabaseConfigProvider>
       </body>
     </html>
   );
