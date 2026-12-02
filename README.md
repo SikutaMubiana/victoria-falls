@@ -80,3 +80,7 @@ This project is pre-configured for **Cloudflare Workers** using **OpenNext** ([o
 ## Preserved Legacy Reference
 
 The original single-file prototype (`Index.html` and original image) is preserved untouched inside `legacy/` for full Git history continuity.
+---
+
+Deployment configuration refresh — December 2, 2026.
+
